@@ -404,9 +404,16 @@ static int hub_worker_request_startup(hub_ctx *c, const hub_request *r) {
 
     sapi_activate();
 
+    /* PG(output_handler) is char* before PHP 8.6 and zend_string* from 8.6. */
+#if PHP_VERSION_ID < 80600
     if (PG(output_handler) && PG(output_handler)[0]) {
       zval oh;
       ZVAL_STRING(&oh, PG(output_handler));
+#else
+    if (PG(output_handler) && ZSTR_LEN(PG(output_handler)) > 0) {
+      zval oh;
+      ZVAL_STR(&oh, zend_string_dup(PG(output_handler), false));
+#endif
       php_output_start_user(&oh, 0, PHP_OUTPUT_HANDLER_STDFLAGS);
       zval_ptr_dtor(&oh);
     } else if (PG(output_buffering)) {
@@ -614,8 +621,12 @@ static zif_handler orig_opcache_reset = NULL;
  * reloads instead and the cache is never reset. Otherwise the real reset
  * runs, behind the drain in phphub_rs_opcache_restart(). */
 static ZEND_NAMED_FUNCTION(hub_opcache_reset) {
-  if (INI_BOOL("opcache.validate_timestamps") &&
-      phphub_rs_reload_for_opcache_reset()) {
+#if PHP_VERSION_ID < 80600
+  bool validate_ts = INI_BOOL("opcache.validate_timestamps");
+#else
+  bool validate_ts = zend_ini_bool_literal("opcache.validate_timestamps");
+#endif
+  if (validate_ts && phphub_rs_reload_for_opcache_reset()) {
     ZEND_PARSE_PARAMETERS_NONE();
     RETURN_TRUE;
   }
