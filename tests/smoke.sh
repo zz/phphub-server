@@ -15,7 +15,7 @@ check() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (got '$2', want '$3'
 
 cleanup() {
     docker rm -f s-worker s-slow s-classic s-client s-mworker s-mworker-classic s-index s-file s-fpm \
-        s-realip s-realip-cf s-realip-other s-recycle s-reload s-reload-index s-timeout s-badcidr s-badhdr s-badtimeout s-init s-tini s-exit >/dev/null 2>&1
+        s-realip s-realip-cf s-realip-other s-recycle s-reload s-reload-index s-timeout s-badcidr s-badhdr s-badtimeout s-init s-tini s-exit s-nofile >/dev/null 2>&1
     docker volume rm -f phphub-smoke-app >/dev/null 2>&1
     docker network rm $NET >/dev/null 2>&1
 }
@@ -55,6 +55,8 @@ run s-badhdr -e TRUSTED_PROXIES=10.0.0.0/8 -e REAL_IP_HEADER=X-Forwarded-For
 run s-badtimeout -e PHP_TIMEOUT=0.5
 run s-init -e WORKERS=4
 run s-tini -e WORKERS=1 --init
+# Docker 29 starts containers at containerd's soft 1024.
+run s-nofile -e WORKERS=1 --ulimit nofile=1024:4096
 run s-exit -e WORKERS=1 -e PHPHUB_MODE=index -e WORKER_SCRIPT=classic.php -e SLOWLOG=1
 docker run -d --name s-client --network $NET alpine:3.24 sleep infinity >/dev/null
 docker exec s-client apk add --no-cache curl >/dev/null
@@ -63,7 +65,7 @@ code() { docker exec s-client curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
 for _ in $(seq 1 50); do
     ok=1
-    for h in s-worker s-classic s-mworker s-index s-file s-realip s-realip-cf s-realip-other s-recycle s-reload s-reload-index s-timeout s-init s-tini s-exit; do
+    for h in s-worker s-classic s-mworker s-index s-file s-realip s-realip-cf s-realip-other s-recycle s-reload s-reload-index s-timeout s-init s-tini s-exit s-nofile; do
         [ "$(code http://$h:9100/health)" = 200 ] || ok=0
     done
     [ $ok = 1 ] && break
@@ -357,6 +359,12 @@ check "unknown command is 127" "$(docker run --rm "$IMAGE" no-such-cmd >/dev/nul
 check "phphub runs on mimalloc" "$(docker run --rm -e MIMALLOC_VERBOSE=1 --entrypoint phphub "$IMAGE" health 2>&1 | grep -c '^mimalloc: v')" 1
 check "php CLI keeps musl malloc" "$(docker run --rm -e MIMALLOC_VERBOSE=1 --entrypoint php "$IMAGE" -r 'echo 1;' 2>&1 | grep -c '^mimalloc')" 0
 check "image has the app extensions" "$(docker run --rm "$IMAGE" php -m | grep -ciE '^(phalcon|redis|memcached|mysqli)$')" 4
+
+echo "== open files limit"
+check "server raises the soft limit to the hard one" "$(docker exec s-nofile sh -c 'grep "open files" /proc/$(pgrep -n phphub)/limits' | awk '{print $4, $5}')" "4096 4096"
+check "and says so" "$(docker logs s-nofile 2>&1 | grep -c 'open files limit raised from 1024 to 4096')" 1
+check "commands through the entrypoint get it too" "$(docker run --rm --ulimit nofile=1024:4096 "$IMAGE" sh -c 'ulimit -n')" 4096
+check "never above the hard limit" "$(docker run --rm --ulimit nofile=512:512 "$IMAGE" sh -c 'ulimit -n')" 512
 
 echo "== graceful stop"
 docker exec -d s-client sh -c 'curl -s -o /dev/null -w "%{http_code}" "http://s-slow/sleep?ms=1500" > /tmp/drain'

@@ -7,6 +7,7 @@ mod log;
 mod metrics;
 mod php;
 mod realip;
+mod rlimit;
 mod statics;
 
 use std::io::{Read, Write};
@@ -31,6 +32,9 @@ fn main() {
     if args.get(1).map(String::as_str) == Some("health") {
         std::process::exit(health_check());
     }
+    // Before the passthrough too, so cron and console tasks get the same
+    // limit as the server, as they would on a Docker 27 host.
+    let nofile = rlimit::raise_nofile();
     if args.len() > 1 {
         // ENTRYPOINT passthrough: `docker run <image> crond -f` or
         // `... php bin/console` runs that command instead of the server.
@@ -38,6 +42,12 @@ fn main() {
         let err = std::process::Command::new(&args[1]).args(&args[2..]).exec();
         eprintln!("phphub: cannot run {}: {err}", args[1]);
         std::process::exit(if err.kind() == std::io::ErrorKind::NotFound { 127 } else { 126 });
+    }
+
+    match nofile {
+        Ok(Some((old, new))) => logln!("open files limit raised from {old} to {new}"),
+        Ok(None) => {}
+        Err(e) => logln!("warning: cannot raise the open files limit: {e}"),
     }
 
     let cfg: &'static Config = match Config::from_env() {

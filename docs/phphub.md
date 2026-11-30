@@ -133,6 +133,8 @@ opcache 重启（`opcache_reset()`、共享内存或哈希表满）在下一次 
 
 BaseHub 按进程写入 `PHPHUB_MODE`。当前镜像会读它。`PHP_TIMEOUT`、`MAX_REQUESTS` 和 `BODY_LIMIT` 写在同一份进程环境里。
 
+打开文件数：启动时把软限制提到硬限制（硬限制是无限时，提到 `/proc/sys/fs/nr_open`），日志是 `open files limit raised from X to Y`。经入口点跑的命令（crond、php CLI）也一样。Docker 27 本来就给容器很高的软限制；Docker 29 起容器继承 containerd 的 systemd 设置，软限制只有 1024，硬限制 524288。2026-11-30 prod-he-10 被一波爬虫打满 1024，之后 include、DNS 解析全部失败，所有请求 500。要更低的上限，用 `--ulimit nofile=S:H` 设硬限制，PHPHub 不会超过它。
+
 ## 指标
 
 FrankenPHP 的指标挂在 Caddy 管理端口上。要在 Caddyfile 里打开 `metrics`，默认地址是 `127.0.0.1:2019/metrics`。管理端口关掉时，这个地址不存在。实验室里的健康检查因此一直失败。
