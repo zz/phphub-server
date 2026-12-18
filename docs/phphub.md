@@ -19,7 +19,7 @@ PHPHub 是用 Rust 写的 PHP 应用服务器，性能对标 FrankenPHP 的 work
 
 ## 现在的 FrankenPHP 差在哪
 
-`8.5-phalcon-5.23-frankenphp` 基于 `dunglas/frankenphp:1.13.3-php8.5-alpine`。PHP 是 ZTS（`no-debug-zts-20250925`），Phalcon 5.23 在这套 PHP 里另编。NTS 的 FPM 扩展不能拿过来用。
+`8.6-phalcon-5.24-frankenphp` 基于 `dunglas/frankenphp:1.14.2-php8.6-alpine`。PHP 是 ZTS（`no-debug-zts-20261112`），Phalcon 5.24 在这套 PHP 里另编。NTS 的 FPM 扩展不能拿过来用。
 
 它已经是嵌入加 worker 的模型，所以性能方向是对的。不继续用它，是因为 HTTP 服务器是 Caddy，和 BaseHub 拧着：
 
@@ -112,7 +112,7 @@ opcache 重启（`opcache_reset()`、共享内存或哈希表满）在下一次 
 
 ## 镜像
 
-运行镜像里要有 ZTS 的 libphp、和 `images/frankenphp` 同一套扩展（Phalcon 5.23、redis、memcached、yaml、apcu），以及静态链接的 `phphub`。不要把 Caddy 带进来，也不要 `FROM dunglas/frankenphp` 之后只是换掉 Caddyfile。
+运行镜像里要有 ZTS 的 libphp、和 `images/frankenphp` 同一套扩展（Phalcon 5.24、redis、memcached、yaml、apcu），以及静态链接的 `phphub`。不要把 Caddy 带进来，也不要 `FROM dunglas/frankenphp` 之后只是换掉 Caddyfile。
 
 不在 2 GiB 的 basehub 虚拟机上编 Phalcon。
 

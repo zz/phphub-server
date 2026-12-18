@@ -56,7 +56,7 @@
 
 迁应用之前核对发布镜像，而不是在运行时现装：
 
-- PHP 8.5 和 Phalcon 5.23 的 ZTS 构建。
+- PHP 8.6 和 Phalcon 5.24 的 ZTS 构建。
 - 应用要的扩展已经在镜像里：redis、memcached、beanstalk 客户端、mysqli。缺一个就在构建镜像时补，不进容器再 `docker exec` 编译。
 - `crond` 在镜像里，Cron 进程的命令就是 `crond` 的前台形式，不设 `PHPHUB_MODE`。
 - 应用放在 `/opt/bin` 的工具能在这个镜像里执行。不能执行就改镜像，不把宿主机的目录挂进来凑合。
