@@ -199,8 +199,8 @@ docker build -t phphub:dev .
 ```
 
 The build stage takes `libphp.so` (ZTS), headers and the compiled extensions
-(Phalcon 5.23, redis, memcached, yaml, apcu, …) from
-`zhuzhu/php:8.5-phalcon-5.23-frankenphp`, which `docker-build-phalcon`
+(Phalcon 5.24, redis, memcached, yaml, apcu, …) from
+`zhuzhu/php:8.6-phalcon-5.24-frankenphp`, which `docker-build-phalcon`
 publishes. Nothing is compiled against PHP here except PHPHub itself. The
 runtime image is plain Alpine with `libphp.so`, the extensions, their shared
 libraries and `/usr/local/bin/phphub`; no Caddy, no FrankenPHP binary. Rust

@@ -24,7 +24,7 @@ esac
 RATE="${RATE:-4000}"
 # /plain.php is a one-line PHP file: file mode runs it, the others run the entry.
 PATHS="${PATHS:-/ /item/7?q=abc /hello /app.css /plain.php}"
-FRANKEN_IMAGE="${FRANKEN_IMAGE:-zhuzhu/php:8.5-phalcon-5.23-frankenphp}"
+FRANKEN_IMAGE="${FRANKEN_IMAGE:-zhuzhu/php:8.6-phalcon-5.24-frankenphp}"
 PHPHUB_IMAGE="${PHPHUB_IMAGE:-phphub:dev}"
 # Copy the app into a volume inside the Docker VM. A bind mount from the
 # macOS host makes every stat/open slow and would skew both servers.

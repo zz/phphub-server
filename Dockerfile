@@ -1,11 +1,11 @@
 # PHPHub runtime image, for local development. The published image
-# (zhuzhu/php:8.5-phalcon-5.23-phphub) is built by images/phphub in
+# (zhuzhu/php:8.6-phalcon-5.24-phphub) is built by images/phphub in
 # docker-build-phalcon from the same stages.
 #
 # libphp (ZTS) and the extensions come from the FrankenPHP image that
 # docker-build-phalcon publishes; Phalcon is not compiled here. That image is
 # only a build stage. The runtime is plain Alpine: no Caddy, no frankenphp.
-ARG PHP_IMAGE=zhuzhu/php:8.5-phalcon-5.23-frankenphp
+ARG PHP_IMAGE=zhuzhu/php:8.6-phalcon-5.24-frankenphp
 ARG ALPINE_VERSION=3.24
 
 FROM ${PHP_IMAGE} AS php

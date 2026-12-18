@@ -4,7 +4,7 @@
 # and through Octoproxy (with timeouts.upstream set, as BaseHub does).
 #
 #   ./bench/overhead.sh                # 1 CPU for PHPHub, 1 for Octoproxy, 2 PHP threads
-#   PHPHUB_IMAGE=zhuzhu/php:8.5-phalcon-5.23-phphub ./bench/overhead.sh
+#   PHPHUB_IMAGE=zhuzhu/php:8.6-phalcon-5.24-phphub ./bench/overhead.sh
 set -eu
 cd "$(dirname "$0")"
 CPUS="${CPUS:-1}"
